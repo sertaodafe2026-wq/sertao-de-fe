@@ -23,6 +23,14 @@ a{color:#E3E7E3;text-decoration:underline;text-underline-offset:3px}a:hover{colo
 button{font-family:inherit}
 input,select,textarea{font-family:inherit;font-size:15px;color:#141614}
 @keyframes sfFade{from{opacity:0}to{opacity:1}}
+/* Ficha da capela: janela central; no celular ocupa a tela inteira */
+.sf-ficha{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(940px,calc(100% - 160px));max-height:calc(100vh - 48px);border-radius:18px}
+.sf-ficha-nav{position:fixed;top:50%;transform:translateY(-50%);z-index:902;width:52px;height:52px;border-radius:999px;border:1px solid rgba(255,255,255,0.35);background:rgba(15,18,15,0.7);cursor:pointer;display:grid;place-items:center}
+.sf-ficha-nav:hover{background:rgba(15,18,15,0.95);border-color:#FFF}
+@media (max-width:760px){
+  .sf-ficha{top:0;left:0;transform:none;width:100%;height:100%;max-height:none;border-radius:0}
+  .sf-ficha-nav{display:none}
+}
 .sf-show-sm{display:none!important}
 .sf-menu{display:none}
 /* Tablet com barra lateral: tabelas mais enxutas */
@@ -331,7 +339,7 @@ input,select,textarea{font-family:inherit;font-size:15px;color:#141614}
     <section data-screen-label="Capelas — Galeria" style="max-width:1320px;margin:0 auto;padding:64px 28px 104px">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:22px"><span style="width:40px;height:1px;background:#9AA39C"></span><span style="font-size:12px;color:#B8C0B9;white-space:nowrap">Galeria completa</span></div>
       <h1 style="font-size:clamp(40px,5.4vw,76px);font-weight:600;line-height:0.98;letter-spacing:-1px;text-transform:uppercase;margin:0 0 16px"><span style="color:#A3AAA4">As capelas</span><br>de Triunfo</h1>
-      <p style="font-size:16px;color:#9AA39C;margin:0 0 36px">Clique na foto para ampliar. Clique no nome para abrir a ficha.</p>
+      <p style="font-size:16px;color:#9AA39C;margin:0 0 36px">Clique na foto ou no nome para abrir a ficha completa da capela.</p>
       <div style="position:sticky;top:64px;z-index:400;background:#0F120F;padding:14px 0;border-bottom:1px solid #232823;margin-bottom:36px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <sc-for list="{{ galChips }}" as="z" hint-placeholder-count="4">
@@ -357,7 +365,7 @@ input,select,textarea{font-family:inherit;font-size:15px;color:#141614}
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:44px 24px">
         <sc-for list="{{ galList }}" as="c" hint-placeholder-count="8">
           <article>
-            <button onClick="{{ c.lightbox }}" style="position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:0;overflow:hidden;border:0;padding:0;cursor:zoom-in;background:#1B1F1B">
+            <button onClick="{{ c.open }}" aria-label="Abrir ficha: {{ c.name }}" style="position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:0;overflow:hidden;border:0;padding:0;cursor:pointer;background:#1B1F1B">
               <img src="{{ c.cover }}" alt="{{ c.alt }}" loading="lazy" style="width:100%;height:100%;object-fit:cover;transition:transform .6s" style-hover="transform:scale(1.05)">
               <span style="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;white-space:nowrap">
                 <span style="background:rgba(255,255,255,0.94);border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color: {{ c.zoneColor }}">{{ c.zoneLabel }}</span>
@@ -428,8 +436,12 @@ input,select,textarea{font-family:inherit;font-size:15px;color:#141614}
 </sc-if>
 
 <sc-if value="{{ drawerOpen }}" hint-placeholder-val="{{ false }}">
-  <div onClick="{{ closeDrawer }}" style="position:fixed;inset:0;background:rgba(43,38,32,0.32);z-index:900;animation:sfFade .25s"></div>
-  <aside data-screen-label="Ficha da capela" role="dialog" aria-label="{{ d.name }}" style="position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:#151815;color:#FFF;z-index:901;overflow-y:auto;box-shadow:-12px 0 40px rgba(43,38,32,0.14);animation:sfFade .25s">
+  <div onClick="{{ closeDrawer }}" style="position:fixed;inset:0;background:rgba(8,10,8,0.78);z-index:900;animation:sfFade .25s"></div>
+  <sc-if value="{{ d.notPreview }}" hint-placeholder-val="{{ true }}">
+    <button class="sf-ficha-nav" onClick="{{ d.goPrev }}" aria-label="Capela anterior: {{ d.prevName }}" title="{{ d.prevName }}" style="left:20px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#FFF" stroke-width="1.6"><path d="M10 3L5 8l5 5"></path></svg></button>
+    <button class="sf-ficha-nav" onClick="{{ d.goNext }}" aria-label="Próxima capela: {{ d.nextName }}" title="{{ d.nextName }}" style="right:20px"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="#FFF" stroke-width="1.6"><path d="M6 3l5 5-5 5"></path></svg></button>
+  </sc-if>
+  <aside class="sf-ficha" ref="{{ fichaRef }}" data-screen-label="Ficha da capela" role="dialog" aria-label="{{ d.name }}" style="background:#151815;color:#FFF;z-index:901;overflow-y:auto;box-shadow:0 24px 80px rgba(0,0,0,0.5);animation:sfFade .25s">
     <div style="position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(21,24,21,0.96);border-bottom:1px solid #2A2F2A">
       <div>
         <span style="font-size:12px;letter-spacing:2px;font-weight:700;color:#9AA39C;white-space:nowrap">CAPELA Nº {{ d.numStr }}</span>
@@ -440,7 +452,7 @@ input,select,textarea{font-family:inherit;font-size:15px;color:#141614}
       <button onClick="{{ closeDrawer }}" aria-label="Fechar" style="width:38px;height:38px;border-radius:999px;border:1px solid #2A2F2A;background:transparent;cursor:pointer;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 14 14" stroke="#FFF" stroke-width="1.6"><path d="M2 2l10 10M12 2L2 12"></path></svg></button>
     </div>
     <div style="padding:18px 22px 0">
-      <div style="position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#2A2F2A">
+      <div style="position:relative;aspect-ratio:16/10;max-height:62vh;width:100%;border-radius:14px;overflow:hidden;background:#2A2F2A">
         <img src="{{ d.mainSrc }}" alt="{{ d.mainAlt }}" onClick="{{ d.expand }}" style="width:100%;height:100%;object-fit:cover;cursor:zoom-in;animation:sfFade .4s">
         <button onClick="{{ d.prev }}" aria-label="Foto anterior" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:999px;border:0;background:rgba(15,18,15,0.65);cursor:pointer;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#FFF" stroke-width="1.6"><path d="M10 3L5 8l5 5"></path></svg></button>
         <button onClick="{{ d.next }}" aria-label="Próxima foto" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:999px;border:0;background:rgba(15,18,15,0.65);cursor:pointer;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#FFF" stroke-width="1.6"><path d="M6 3l5 5-5 5"></path></svg></button>
@@ -477,9 +489,19 @@ input,select,textarea{font-family:inherit;font-size:15px;color:#141614}
     <div style="padding:8px 22px 22px">
       <div style="display:flex;align-items:center;gap:10px;margin:8px 0 16px"><span style="flex:1;height:1px;background:#2A2F2A"></span><svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="#C9A45C" stroke-width="1.4"><path d="M5 0v14M1 4h8"></path></svg><span style="flex:1;height:1px;background:#2A2F2A"></span></div>
       <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#9AA39C;margin-bottom:12px">História</div>
-      <sc-for list="{{ d.paras }}" as="p" hint-placeholder-count="3">
-        <p style="font-size:16.5px;line-height:1.72;margin:0 0 14px;text-wrap:pretty">{{ p.t }}</p>
-      </sc-for>
+      <sc-if value="{{ d.hasDepoentes }}" hint-placeholder-val="{{ true }}">
+        <div style="font-size:14px;color:#C9CFCA;margin:0 0 18px">Depoimento de {{ d.guardiao }}</div>
+      </sc-if>
+      <div style="max-width:720px">
+        <sc-for list="{{ d.paras }}" as="p" hint-placeholder-count="6">
+          <sc-if value="{{ p.isH }}" hint-placeholder-val="{{ false }}">
+            <h3 style="font-size:21px;font-weight:600;line-height:1.3;letter-spacing:-0.2px;margin:34px 0 14px;color:#FFF;text-wrap:balance">{{ p.t }}</h3>
+          </sc-if>
+          <sc-if value="{{ p.notH }}" hint-placeholder-val="{{ true }}">
+            <p style="font-size:17px;line-height:1.78;margin:0 0 18px;color:#E3E7E3;text-wrap:pretty;white-space:pre-line">{{ p.t }}</p>
+          </sc-if>
+        </sc-for>
+      </div>
     </div>
     <div style="padding:14px 22px 22px">
       <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#9AA39C;margin-bottom:12px">Vozes</div>
@@ -1069,6 +1091,12 @@ class Component extends DCLogic {
       if (e.key === 'Escape') { if (this.state.confirm) this.setState({ confirm: null }); else if (this.state.lb) this.setState({ lb: null }); else if (this.state.drawerId) this.closeDrawer(); }
       if (this.state.lb && e.key === 'ArrowRight') this.lbStep(1);
       if (this.state.lb && e.key === 'ArrowLeft') this.lbStep(-1);
+      // Setas do teclado passam de capela com a ficha aberta (fora do painel e sem foto ampliada por cima).
+      const nav = this.fichaNav;
+      if (nav && this.state.drawerId && !this.state.lb && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+        if (e.key === 'ArrowRight') this.openFicha(nav.next);
+        if (e.key === 'ArrowLeft') this.openFicha(nav.prev);
+      }
     };
     window.addEventListener('keydown', this.onKey);
     this.onHash = () => this.readHash();
@@ -1256,6 +1284,7 @@ class Component extends DCLogic {
   openFicha(id) {
     const c = this.state.chapels.find(x => x.id === id);
     this.setState({ drawerId: id, slide: 0, transOpen: null, shared: false });
+    if (this.fichaEl) this.fichaEl.scrollTop = 0;
     if (c) history.replaceState(null, '', '#/capelas/' + c.slug);
     if (this.maps.full && c) this.focusPin(c, false);
   }
@@ -1410,6 +1439,8 @@ class Component extends DCLogic {
       const yt = vid && vid.embed ? (vid.url.match(/(?:youtu\.be\/|v=)([\w-]{6,})/) || [])[1] : null;
       const vm = vid && vid.embed ? (vid.url.match(/vimeo\.com\/(\d+)/) || [])[1] : null;
       const embedUrl = yt ? 'https://www.youtube.com/embed/' + yt : vm ? 'https://player.vimeo.com/video/' + vm : '';
+      const dParas = dc.historia.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean);
+      this.fichaNav = isAdmin ? null : { prev: prev.id, next: next.id };
       d = {
         ...dc, numStr: pad2(dc.num), zoneLabel: z.label, zoneColor: z.color, zoneBg: z.bg, isPreview: isAdmin, notPreview: !isAdmin,
         mainSrc: cur.url, mainAlt: cur.alt, counter: ((s.slide % n) + 1) + '/' + ph.length,
@@ -1417,7 +1448,9 @@ class Component extends DCLogic {
         prev: () => this.setState({ slide: (s.slide - 1 + n) % n }), next: () => this.setState({ slide: (s.slide + 1) % n }),
         expand: () => this.openLb(dc.id, s.slide % n),
         ficha: [['Padroeiro(a)', dc.padroeiro], ['Festa', dc.festa], ['Fundação', 'c. ' + dc.ano], ['Localização', dc.localidade], ['Zona', z.label], ['Estilo', dc.estilo], ['Conservação', dc.conservacao], ['Guardião(ã)', guardianNames(dc)], ['Coordenadas', dc.lat.toFixed(4) + ', ' + dc.lng.toFixed(4)], ['Acervo', ph.length + ' fotos']].map(([k, v]) => ({ k, v })),
-        paras: dc.historia.split(/\n\s*\n/).filter(Boolean).map(t => ({ t })),
+        // Parágrafo curto sem pontuação final é título de seção do artigo.
+        paras: dParas.map(t => { const isH = t.length <= 120 && !t.includes('\n') && !/[.!?:;…”"»)]$/.test(t); return { t, isH, notH: !isH }; }),
+        hasDepoentes: !!dc.guardiao,
         vozes: dVozes, noVozes: !dVozes.length,
         hasAudioFile: !!aud, audioUrl: aud ? aud.url : '',
         hasVideoFile: !!(vid && !vid.embed), videoUrl: vid && !vid.embed ? vid.url : '',
@@ -1452,6 +1485,7 @@ class Component extends DCLogic {
       navItems, goHome: () => this.go('home'), goCapelas: () => this.go('capelas'), goMapa: () => this.go('mapa'), goAdmin: () => this.go('admin'),
       goSearch: () => { this.go('capelas'); setTimeout(() => this.searchEl && this.searchEl.focus(), 60); },
       searchRef: el => { this.searchEl = el; },
+      fichaRef: el => { this.fichaEl = el; },
       featured, fe: { ...fe, pinColor: ZONES[fe.zona].pin }, featThumbs, scrollDown: () => { const el = this.afterHeroEl; if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' }); }, afterHeroRef: el => { this.afterHeroEl = el; }, mapChapels, mapFocus: s.mapFocus || null,
       onMapOpen: this.onMapOpen || (this.onMapOpen = id => this.openFicha(id)),
       featPrev: () => this.setState({ featIdx: (fI - 1 + fN) % fN, featPhoto: 0 }),
