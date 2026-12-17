@@ -538,6 +538,25 @@ input,select,textarea{font-family:inherit;font-size:15px;color:#141614}
       <div ref="{{ refMini }}" style="height:220px;border-radius:14px;overflow:hidden;border:1px solid #2A2F2A;background:#EFEAE0;z-index:0"></div>
       <div class="sf-links" style="display:flex;gap:16px;margin-top:10px;font-size:14px;font-weight:700"><a href="{{ d.mapsUrl }}" target="_blank" style="color:#FFFFFF">Google Maps</a><a href="{{ d.wazeUrl }}" target="_blank" style="color:#FFFFFF">Waze</a></div>
     </div>
+    <sc-if value="{{ d.hasCreditos }}" hint-placeholder-val="{{ true }}">
+    <div style="padding:14px 22px 22px">
+      <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#9AA39C;margin-bottom:12px">Créditos do documentário</div>
+      <div style="border:1px solid #2A2F2A;border-radius:14px;padding:20px 22px">
+        <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#9AA39C">Título</div>
+        <div style="font-size:18px;font-style:italic;font-weight:600;margin:4px 0 18px">{{ d.cred.titulo }}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px 24px">
+          <sc-for list="{{ d.cred.linhas }}" as="l" hint-placeholder-count="6">
+            <div>
+              <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#9AA39C;margin-bottom:4px">{{ l.k }}</div>
+              <div style="font-size:15px;line-height:1.5;color:#E3E7E3;white-space:pre-line">{{ l.v }}</div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="font-size:14px;line-height:1.6;color:#C9CFCA;margin-top:20px;padding-top:16px;border-top:1px solid #2A2F2A"><strong style="color:#FFF">Agradecimentos especiais:</strong> {{ d.cred.agradecimento }}</div>
+        <div style="font-size:13px;color:#9AA39C;margin-top:12px">{{ d.cred.ano }} · Todos os direitos reservados.</div>
+      </div>
+    </div>
+    </sc-if>
     <sc-if value="{{ d.notPreview }}" hint-placeholder-val="{{ true }}">
     <div style="padding:14px 22px 22px">
       <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:#9AA39C;margin-bottom:12px">Outras capelas da rota {{ d.zoneLabel }}</div>
@@ -1047,6 +1066,52 @@ function buildChapels() {
   });
 }
 
+// Créditos dos documentários (fichas técnicas entregues pela produção, 2026), por slug da capela.
+const CREDITOS_EQUIPE = [
+  ['Produção executiva', 'Ana Maria Silva de Oliveira'],
+  ['Coordenação geral', 'Joaneide Alencar de Araújo'],
+  ['Assistente de produção', 'Lucyle Araújo da Silva'],
+  ['Videomaker e edição', 'Victor Douglas da Silva Ramos\nCleiton Vieira de Lima'],
+  ['Direção de fotografia', 'Roberio Gomes Silva\nCleiton Vieira de Lima'],
+  ['Texto', 'André Vasconcelos'],
+  ['Coordenação de PCD', 'Janaina Alencar de Araújo'],
+  ['Intérprete de Libras', 'Leidjane Nunes'],
+  ['Produção', 'Município de Triunfo – Pernambuco'],
+  ['Desenvolvedores do site', 'Lucas Emanuel de Souza Moura\nPablo Ruan Alves da Silva'],
+];
+const DOCUMENTARIOS = {
+  'igreja-de-nossa-senhora-do-rosario-centro-de-triunfo': ['Capela de Nossa Senhora do Rosário', 'Bairro Centro', 'Josias Edson de Souza'],
+  'capela-de-nossa-senhora-do-rosario-bairro-do-rosario': ['Capela do Rosário', 'Bairro do Rosário', 'Maria de Fátima Araújo Lopes Santos'],
+  'mosteiro-carmelita-sao-jose-bela-vista-bairro-da-liberdade': ['Capela São José – Mosteiro São José das Monjas Carmelitas', 'Bairro Liberdade', 'Irmã Aurilúcia Maria da Mãe de Deus, O.Carm (Madre)'],
+  'capela-de-senhora-santana-distrito-de-jerico': ['Capela Senhora Sant’Ana', 'Distrito de Jericó', 'Maria Dolorosa Damasceno'],
+  'capela-de-sao-pedro-distrito-de-canaa': ['Capela São Pedro', 'Distrito de Canaã', 'Maria Ana da Silva Almeida'],
+  'capela-de-nossa-senhora-do-perpetuo-socorro-sitio-almas': ['Capela Nossa Senhora do Perpétuo Socorro', 'Sítio Almas', 'Consuelo Maria Temóteo Bernardo'],
+  'capela-de-nossa-senhora-de-fatima-sitio-apolinario': ['Capela de Nossa Senhora de Fátima', 'Sítio Apolinário', 'Inalda Siqueira do Nascimento'],
+  'capela-de-nossa-senhora-de-fatima-sitio-brejinho-dos-soares': ['Capela Nossa Senhora de Fátima', 'Sítio Brejinho dos Soares', 'Antônio Soares de Pádua'],
+  'capela-de-sao-joao-batista-sitio-carro-quebrado': ['Capela de São João Batista', 'Sítio Carro Quebrado', 'Aldeny Nunes dos Santos'],
+  'capela-de-sao-joaquim-sitio-espirito-santo': ['Capela São Joaquim', 'Sítio Espírito Santo', 'Auzenir Rodrigues Tenório'],
+  'capela-de-sao-miguel-sitio-lages': ['Capela São Miguel', 'Sítio Lajes', 'Antônio Fernando da Silva'],
+  'capela-de-sao-francisco-de-assis-sitio-mata-redonda': ['Capela São Francisco', 'Sítio Mata Redonda', 'Marluce Brito Magalhães'],
+  'capela-de-santa-edwiges-sitio-mariri': ['Capela de Santa Edwiges', 'Sítio Mariri', 'José Genivaldo dos Santos'],
+  'capela-de-nossa-senhora-do-desterro-sitio-retiro': ['Capela Nossa Senhora do Desterro', 'Sítio Retiro', 'Aluisio Rodrigues de Lima'],
+  'capela-de-santa-luzia-sitio-santa-luzia': ['Capela Santa Luzia', 'Sítio Santa Luzia', 'Maria Margarida Queiroz Vieira'],
+  'capela-de-santa-teresinha-sitio-santa-maria': ['Capela Santa Terezinha', 'Sítio Santa Maria', 'Maria do Socorro Barbosa de Souza e João Batista dos Santos'],
+  'capela-de-santa-rita-sitio-santa-rita': ['Capela de Santa Rita', 'Sítio Santa Rita', 'Maria Gomes de Almeida'],
+  'capela-de-sao-sebastiao-e-santa-rosa-sitio-santa-rosa': ['Capela São Sebastião', 'Quilombo do Sítio Santa Rosa', 'Maria Perpétua da Silva'],
+  'capela-de-santa-teresa-sitio-santa-teresa': ['Capela Santa Teresa D’Ávila', 'Sítio Santa Teresa', 'Maria de Lourdes Gomes dos Santos'],
+  'capela-de-sao-jose-sitio-souto': ['Capela São José', 'Sítio Souto', 'Severino Martins'],
+};
+const creditosDe = c => {
+  const doc = DOCUMENTARIOS[c.slug];
+  if (!doc) return null;
+  const [titulo, local, depoimento] = doc, comunidade = 'Comunidade do ' + local;
+  return {
+    titulo, ano: '2026',
+    agradecimento: 'À comunidade do ' + local + ', pela acolhida, colaboração e contribuição para a realização deste documentário.',
+    linhas: [['Local de gravação', comunidade + '\nMunicípio de Triunfo – Pernambuco'], [depoimento.includes(' e ') ? 'Depoimentos' : 'Depoimento', depoimento], ...CREDITOS_EQUIPE].map(([k, v]) => ({ k, v })),
+  };
+};
+
 const DB = window.sfData;
 const BLANK_CHAPEL = { id: 0, num: 0, slug: '', name: '', padroeiro: '', zona: 'urbana', localidade: '', ano: '', festa: '', estilo: '', conservacao: '', guardiao: '', lat: CENTER[0], lng: CENTER[1], historia: '', citacao: '', transcricao: '', media: [], destaque: false, status: 'Rascunho' };
 const PROTO_CHAPELS = DB.configured ? [] : buildChapels();
@@ -1451,6 +1516,7 @@ class Component extends DCLogic {
         // Parágrafo curto sem pontuação final é título de seção do artigo.
         paras: dParas.map(t => { const isH = t.length <= 120 && !t.includes('\n') && !/[.!?:;…”"»)]$/.test(t); return { t, isH, notH: !isH }; }),
         hasDepoentes: !!dc.guardiao,
+        cred: creditosDe(dc) || {}, hasCreditos: !!creditosDe(dc),
         vozes: dVozes, noVozes: !dVozes.length,
         hasAudioFile: !!aud, audioUrl: aud ? aud.url : '',
         hasVideoFile: !!(vid && !vid.embed), videoUrl: vid && !vid.embed ? vid.url : '',
